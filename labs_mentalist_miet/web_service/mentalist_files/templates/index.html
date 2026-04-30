@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- ===== HERO ===== -->
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+        <div class="hero-badge">Архив дел CBI</div>
+        <h1 id="hero-title">
+            Каждое дело — это<br>
+            <span class="accent">игра разума</span>
+        </h1>
+        <p class="hero-sub">
+            Улики, допросы, психологические ходы и рискованные провокации — вся хронология расследований в одном архиве.
+        </p>
+        <div class="hero-actions">
+            <a href="/cases/" class="btn-primary" id="hero-cta-cases">Открыть дела →</a>
+            <a href="/academy/" class="btn-secondary" id="hero-cta-academy">Академия детективов</a>
+        </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ===== MAIN CARDS SECTION ===== -->
+<div class="section" id="main-content">
+
+    <!-- Page Navigation -->
+    <nav class="page-nav" aria-label="Быстрая навигация">
+        <h3>На этой странице</h3>
+        <ul>
+            <li><a href="#news">Досье недели</a></li>
+            <li><a href="#video">Видеоразбор</a></li>
+            <li><a href="#table">Карта подозреваемых</a></li>
+        </ul>
+    </nav>
+
+    <!-- Cards Grid -->
+    <div class="section-header">
+        <div class="section-label">CBI архив</div>
+        <h2 class="section-title">Ключевые материалы расследований</h2>
+        <p class="section-desc">Следите за делами, где ментализм, интуиция и тонкая провокация помогают выйти на преступника.</p>
+    </div>
+
+    <div class="cards-grid">
+
+        <!-- Досье недели -->
+        <div class="card" id="news">
+            <div class="card-icon">01</div>
+            <h2>Главное досье</h2>
+            <p>
+                <span class="quote">"Убийца всегда оставляет историю, которую хочет, чтобы мы прочитали."</span>
+                Патрик Джейн отмечает: символы и ритуалы могут быть важнее прямых улик.
+            </p>
+            <p>
+                <em>Сегодня</em> команда CBI проводит <strong>контролируемую ловушку</strong>
+                для подозреваемого, связанного с красной нитью.
+            </p>
+        </div>
+
+        <!-- Фото дела -->
+        <div class="card">
+            <div class="card-icon">02</div>
+            <h2>Фото с доски улик</h2>
+            <img src="/static/images/patrick-jane-caseboard.jpg" alt="Патрик Джейн у доски улик CBI" class="sport-image">
+            <p>Патрик Джейн отмечает связь между старым делом и новым смайлом.</p>
+        </div>
+
+        <!-- Карта подозреваемых -->
+        <div class="card" id="table">
+            <div class="card-icon">03</div>
+            <h2>Ключевые фигуранты</h2>
+            <ol class="news-list">
+                <li>Основной подозреваемый — замечен у места преступления</li>
+                <li>Посредник — контролирует ложные наводки</li>
+                <li>Свидетель — боится говорить напрямую</li>
+            </ol>
+
+            <h3>Следующие операции CBI</h3>
+            <ul class="news-list">
+                <li>Операция "Красная нить"</li>
+                <li>Контакт через чайный дом</li>
+                <li>Проверка символа улыбающегося смайла</li>
+            </ul>
+        </div>
+
+        <!-- Видеоразбор -->
+        <div class="card card-full" id="video">
+            <div class="card-icon">04</div>
+            <h2>Видеоразбор: психология допроса</h2>
+            <video controls class="sport-video">
+                <source src="/static/videos/mentalist-case-recap.mp4" type="video/mp4">
+                Ваш браузер не поддерживает видео.
+            </video>
+        </div>
+
+        <!-- Ссылки -->
+        <div class="card">
+            <div class="card-icon">05</div>
+            <h2>Полезные разделы</h2>
+            <p>
+                Изучайте <a href="/cases/">архив дел CBI</a> и
+                <a href="/academy/">программу обучения</a>.
+            </p>
+        </div>
+
+        <!-- Горячая новость -->
+        <div class="card">
+            <div class="card-icon">06</div>
+            <h2>Срочное обновление</h2>
+            <div class="alert-breaking">
+                <p>На новом месте преступления найден улыбающийся смайл и нить цвета бордо.</p>
+            </div>
+        </div>
+
+    </div><!-- /cards-grid -->
+</div><!-- /section -->
+
+{% endblock %}

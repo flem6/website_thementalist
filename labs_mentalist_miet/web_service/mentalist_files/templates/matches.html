@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="section">
+
+    <div class="page-heading">
+        <h1>Академия детективов</h1>
+        <p>Закрытый раздел для агентов: практики наблюдения, допроса и аналитики.</p>
+    </div>
+
+    <nav class="page-nav" aria-label="Навигация по расписанию">
+        <h3>Модули</h3>
+        <ul>
+            <li><a href="#today">Наблюдение</a></li>
+            <li><a href="#tomorrow">Допрос</a></li>
+            <li><a href="#weekend">Аналитика</a></li>
+        </ul>
+    </nav>
+
+    <div class="cards-grid">
+
+        <div class="card" id="today">
+            <div class="card-icon">01</div>
+            <h2>Модуль 1: Наблюдение</h2>
+            <p>
+                <strong>Цель:</strong> отличать факт от интерпретации за первые 30 секунд контакта.
+            </p>
+            <p>
+                <em>Практика:</em> чтение микроизменений в позе, взгляде и дыхании.
+            </p>
+
+            <h3>Упражнения:</h3>
+            <ol class="news-list">
+                <li>Холодное чтение: базовый профиль незнакомца</li>
+                <li>Сравнение контрольного и стрессового поведения</li>
+                <li>Фиксация деталей без потери контекста</li>
+            </ol>
+
+            <img src="/static/images/cbi-case-wall.jpg" alt="Стена расследования CBI" class="sport-image">
+        </div>
+
+        <div class="card" id="tomorrow">
+            <div class="card-icon">02</div>
+            <h2>Модуль 2: Допрос</h2>
+            <ul class="news-list">
+                <li><strong>Техника:</strong> открывающие вопросы вместо давления</li>
+                <li><strong>Техника:</strong> ловушки на противоречия в таймлайне</li>
+                <li><strong>Техника:</strong> контроль темпа и пауз</li>
+            </ul>
+        </div>
+
+        <div class="card" id="weekend">
+            <div class="card-icon">03</div>
+            <h2>Модуль 3: Аналитика кейса</h2>
+            <ol class="news-list">
+                <li>Сбор картины
+                    <ul>
+                        <li>Разделение фактов, версий и шумовых следов</li>
+                        <li>Приоритизация гипотез по проверяемости</li>
+                    </ul>
+                </li>
+                <li>Финальный разбор
+                    <ul>
+                        <li>Построение убедительной версии для команды</li>
+                        <li>План добора недостающих доказательств</li>
+                    </ul>
+                </li>
+            </ol>
+
+            <p>
+                <a href="/cases/">Открыть досье дел</a> |
+                <a href="/">Вернуться в архив CBI</a>
+            </p>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
