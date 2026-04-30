@@ -2,26 +2,31 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 
 
-class UserProfile(models.Model):
-    username = models.CharField(max_length=50, unique=True, verbose_name="Логин")
-    password = models.CharField(max_length=128, verbose_name="Пароль")
-    firstname = models.CharField(max_length=50, verbose_name="Имя")
-    lastname = models.CharField(max_length=50, verbose_name="Фамилия")
-    email = models.EmailField(blank=True, null=True, verbose_name="Email")
-    phone = models.CharField(max_length=20, blank=True, null=True, verbose_name="Телефон")
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="Дата регистрации")
-
-    def __str__(self):
-        return f"{self.firstname} {self.lastname} ({self.username})"
-
-    def set_password(self, raw_password):
-        self.password = make_password(raw_password)
-
-    def check_password(self, raw_password):
-        return check_password(raw_password, self.password)
+class User(AbstractUser):
+    phone = models.CharField("Телефон", max_length=20, blank=True, null=True)
 
     class Meta:
-        verbose_name = "Пользователь"
-        verbose_name_plural = "Пользователи"
+        verbose_name = "Агент"
+        verbose_name_plural = "Агенты"
 
-
+    def __str__(self):
+        return self.username
+
+
+class Comment(models.Model):
+    username = models.CharField("Позывной", max_length=150)
+    text = models.TextField("Версия", max_length=500)
+    created_at = models.DateTimeField("Дата", auto_now_add=True)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "username": self.username,
+            "text": self.text,
+            "created_at": self.created_at.strftime("%d.%m.%Y %H:%M"),
+        }
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Версия"
+        verbose_name_plural = "Версии"

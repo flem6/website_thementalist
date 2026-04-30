@@ -1,129 +1,112 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const commentsList = document.getElementById('comments-list');
     const usernameInput = document.getElementById('comment-username');
-    const textInput = document.getElementById('comment-text');
-    const submitBtn = document.getElementById('submit-comment');
+    const textInput     = document.getElementById('comment-text');
+    const submitBtn     = document.getElementById('submit-comment');
 
-    let lastCommentId = 0;
+    let knownIds = new Set();
 
-    function showNotification(message, isSuccess) {
-        const oldNotification = document.querySelector('.notification');
-        if (oldNotification) oldNotification.remove();
-
-        const notification = document.createElement('div');
-        notification.className = `notification ${isSuccess ? 'success' : 'error'}`;
-        notification.innerHTML = `
-            <div class="notification-content">
-                <span>${message}</span>
-            </div>
-        `;
-        document.body.appendChild(notification);
-
-        setTimeout(() => notification.classList.add('show'), 10);
-        setTimeout(() => {
-            notification.classList.remove('show');
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
-    }
+    // ── Загрузка и рендер ────────────────────────────────────────────────────
 
     async function loadComments() {
         try {
-            const response = await fetch('/api/comments/');
-            const data = await response.json();
-
-            if (data.success) {
-                renderComments(data.comments);
-            }
-        } catch (error) {
-            console.error('Ошибка загрузки:', error);
+            const res  = await fetch('/api/comments/');
+            const data = await res.json();
+            if (data.success) renderComments(data.comments);
+        } catch (e) {
+            console.error('Ошибка загрузки:', e);
         }
     }
 
     function renderComments(comments) {
-        if (comments.length === 0) {
-            commentsList.innerHTML = '<div class="no-comments">Пока нет версий по делу. Добавьте первую гипотезу.</div>';
+        if (!comments.length) {
+            commentsList.innerHTML =
+                '<div class="no-comments">Пока нет версий по делу. Добавьте первую гипотезу.</div>';
+            knownIds.clear();
             return;
         }
 
-        const newIds = comments.map(c => c.id);
-        const existingIds = [...commentsList.querySelectorAll('.comment-item')].map(el => parseInt(el.dataset.id));
+        const noMsg = commentsList.querySelector('.no-comments');
+        if (noMsg) { commentsList.innerHTML = ''; knownIds.clear(); }
 
-        let html = '';
-        comments.forEach(comment => {
-            const isNew = !existingIds.includes(comment.id);
-            html += `
-                <div class="comment-item ${isNew ? 'new' : ''}" data-id="${comment.id}">
-                    <div class="comment-header">
-                        <span class="comment-username">${escapeHtml(comment.username)}</span>
-                        <span class="comment-date">${comment.created_at}</span>
-                    </div>
-                    <div class="comment-text">${escapeHtml(comment.text)}</div>
-                </div>
-            `;
+        comments.forEach(function (c) {
+            if (knownIds.has(c.id)) return;
+            knownIds.add(c.id);
+
+            const div = document.createElement('div');
+            div.className = 'comment-item new';
+            div.dataset.id = c.id;
+            div.innerHTML =
+                '<div class="comment-header">' +
+                    '<span class="comment-username">' + esc(c.username) + '</span>' +
+                    '<span class="comment-date">'     + esc(c.created_at) + '</span>' +
+                '</div>' +
+                '<div class="comment-text">' + esc(c.text) + '</div>';
+
+            commentsList.insertBefore(div, commentsList.firstChild);
         });
-
-        commentsList.innerHTML = html;
-
-        if (comments.length > 0) {
-            lastCommentId = comments[0].id;
-        }
     }
 
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
+    // ── Отправка ─────────────────────────────────────────────────────────────
 
     async function addComment() {
         const username = usernameInput.value.trim();
-        const text = textInput.value.trim();
+        const text     = textInput.value.trim();
 
-        if (!username) {
-            showNotification('Укажите позывной', false);
-            return;
-        }
-        if (!text) {
-            showNotification('Опишите гипотезу по делу', false);
-            return;
-        }
+        if (!username) { showNote('Укажите позывной', false); return; }
+        if (!text)     { showNote('Опишите гипотезу по делу', false); return; }
 
-        submitBtn.disabled = true;
+        submitBtn.disabled    = true;
         submitBtn.textContent = 'Передача...';
 
         try {
-            const response = await fetch('/api/comments/add/', {
-                method: 'POST',
+            const res  = await fetch('/api/comments/add/', {
+                method:  'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username: username, text: text })
+                body:    JSON.stringify({ username, text }),
             });
-
-            const data = await response.json();
+            const data = await res.json();
 
             if (data.success) {
-                showNotification('Версия добавлена в архив CBI', true);
                 textInput.value = '';
+                showNote('Версия добавлена в архив CBI', true);
                 loadComments();
             } else {
-                showNotification(data.message, false);
+                showNote(data.message || 'Ошибка', false);
             }
-        } catch (error) {
-            showNotification('Ошибка соединения', false);
+        } catch (e) {
+            showNote('Ошибка соединения', false);
         } finally {
-            submitBtn.disabled = false;
+            submitBtn.disabled    = false;
             submitBtn.textContent = 'Передать в архив';
         }
     }
 
     submitBtn.addEventListener('click', addComment);
-    textInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            addComment();
-        }
+    textInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addComment(); }
     });
 
+    // ── Polling каждые 3 секунды (как в референсном проекте) ─────────────────
     loadComments();
-
     setInterval(loadComments, 3000);
+
+    // ── Утилиты ──────────────────────────────────────────────────────────────
+
+    function esc(str) {
+        const d = document.createElement('div');
+        d.textContent = str;
+        return d.innerHTML;
+    }
+
+    function showNote(msg, ok) {
+        const old = document.querySelector('.notification');
+        if (old) old.remove();
+        const n = document.createElement('div');
+        n.className = 'notification ' + (ok ? 'success' : 'error');
+        n.innerHTML = '<div class="notification-content"><span>' + esc(msg) + '</span></div>';
+        document.body.appendChild(n);
+        setTimeout(() => n.classList.add('show'), 10);
+        setTimeout(() => { n.classList.remove('show'); setTimeout(() => n.remove(), 300); }, 3500);
+    }
 });

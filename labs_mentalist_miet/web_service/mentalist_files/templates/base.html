@@ -8,48 +8,50 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Special+Elite&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/static/css/style.css">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
 
-    <!-- ===== HEADER ===== -->
     <header class="fixed-menu" role="banner">
         <div class="menu-container">
-            <div class="logo">
-                Mentalist Files
-            </div>
+            <div class="logo">CBI Mentalist Files</div>
             <nav aria-label="Основная навигация">
                 <ul class="nav-menu">
-                    <li><a href="/" id="nav-home">Досье</a></li>
-                    <li><a href="/cases/" id="nav-cases">Дела</a></li>
-                    <li><a href="/academy/" id="nav-academy">Академия</a></li>
-                    <li><a href="/register/" id="nav-register">Доступ агента</a></li>
-                    {% if request.session.agent_authorized %}
-                    <li><a href="/logout/" id="nav-logout">Выход</a></li>
+                    <li><a href="/">Досье</a></li>
+                    <li><a href="/cases/">Дела</a></li>
+                    <li><a href="/academy/">Академия</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="/logout/">Выход</a></li>
                     {% else %}
-                    <li><a href="/login/" id="nav-login">Вход</a></li>
+                        <li><a href="/register/">Доступ агента</a></li>
+                        <li><a href="/login/">Вход</a></li>
                     {% endif %}
-                    <li><a href="/feedback/" id="nav-feedback">Связь с CBI</a></li>
-                    <li><a href="/comments/" id="nav-comments">Теории</a></li>
+                    <li><a href="/feedback/">Связь с CBI</a></li>
+                    <li><a href="/comments/">Теории</a></li>
                 </ul>
             </nav>
         </div>
     </header>
 
-    <!-- ===== CONTENT ===== -->
     <main class="content" role="main">
-        {% block content %}
-        {% endblock %}
+        {% if messages %}
+            <div style="max-width:1240px;margin:0 auto;padding:16px 36px 0;">
+                {% for message in messages %}
+                    <div class="django-message django-message--{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
     </main>
 
-    <!-- Active nav link highlight -->
     <script>
-        (function() {
+        (function () {
             var path = window.location.pathname;
-            document.querySelectorAll('.nav-menu a').forEach(function(a) {
+            document.querySelectorAll('.nav-menu a').forEach(function (a) {
                 if (a.getAttribute('href') === path ||
                     (path !== '/' && a.getAttribute('href') !== '/' && path.startsWith(a.getAttribute('href')))) {
                     a.classList.add('active');
